@@ -49,20 +49,13 @@ namespace dlc {
         return IsConnected();
     }
 
-    void Camera::Render(SDL_Renderer *renderer, bool newFrame) {
+    void Camera::Render(SDL_Renderer *renderer) {
         if (renderer == nullptr || camera == nullptr) {
             return;
         }
-        if (!newFrame) {
-            if (texture != nullptr) {
-                // Rerender the texture
-                SDL_RenderTexture(renderer, texture, nullptr, nullptr);
-            }
-            return;
-        }
         Uint64 timestamp = 0;
-        SDL_Surface *frame = nullptr;
         // Poll the latest frame
+        SDL_Surface *frame = nullptr;
         while (true) {
             SDL_Surface *nextFrame = SDL_AcquireCameraFrame(camera, &timestamp);
             if (nextFrame == nullptr) {

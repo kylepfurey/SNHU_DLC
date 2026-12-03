@@ -85,94 +85,95 @@ int main() {
         // Update input
         controller.Update();
 
-        // Clear screen
-        window.ClearScreen();
-
-        // Render video feed
+        // Check for a new frame to render
         if (timePoint >= refreshTime) {
-            camera.Render(window.GetRenderer(), true);
+            // Clear screen
+            window.ClearScreen();
+
+            // Render video feed
+            camera.Render(window.GetRenderer());
+
+            // Display title text
+            text << "SNHU DLC";
+            text.Render(
+                window.GetRenderer(),
+                {0.5f, 0.0f},
+                {255, 255, 255, 255},
+                {0.5f, 0.0f},
+                {0, 0, 0, 255}
+            );
+
+            // Display controller status
+            bool controllerConnected = controller.IsConnected();
+            text << "Controller";
+            text.Render(
+                window.GetRenderer(),
+                {0.0f, 0.5f},
+                {
+                    static_cast<Uint8>(controllerConnected ? 0 : 255),
+                    static_cast<Uint8>(controllerConnected ? 255 : 0),
+                    0,
+                    255
+                },
+                {0.0f, 0.0f},
+                {0, 0, 0, 255}
+            );
+
+            // Display camera status
+            bool cameraConnected = camera.IsConnected();
+            text << "Camera";
+            text.Render(
+                window.GetRenderer(),
+                {0.0f, 0.5f},
+                {
+                    static_cast<Uint8>(cameraConnected ? 0 : 255),
+                    static_cast<Uint8>(cameraConnected ? 255 : 0),
+                    0,
+                    255
+                },
+                {0.0f, 1.0f},
+                {0, 0, 0, 255}
+            );
+
+            // Display stick inputs
+            SDL_FPoint leftStick = controller.GetLeftStick();
+            text << '{' << leftStick.x << ", " << leftStick.y << "} LS";
+            text.Render(
+                window.GetRenderer(),
+                {1.0f, 0.5f},
+                {0, 0, 255, 255},
+                {1.0f, 1.0f},
+                {0, 0, 0, 255}
+            );
+            SDL_FPoint rightStick = controller.GetRightStick();
+            text << '{' << rightStick.x << ", " << rightStick.y << "} RS";
+            text.Render(
+                window.GetRenderer(),
+                {1.0f, 0.5f},
+                {255, 255, 0, 255},
+                {1.0f, 0.0f},
+                {0, 0, 0, 255}
+            );
+
+            // Display framerate
+            text << "FPS: " << (deltaTime > 0.0 ? static_cast<int>(1.0 / deltaTime) : 0);
+            text.Render(
+                window.GetRenderer(),
+                {0.0f, 0.0f},
+                {255, 255, 255, 255},
+                {0.0f, 0.0f},
+                {0, 0, 0, 255}
+            );
+
+            // Render screen
+            window.UpdateScreen();
+
+            // Update refresh time
             int frameRate = CONFIG.value("frameRate", Camera::FRAME_RATE);
             refreshTime = timePoint + duration_cast<steady_clock::duration>(
                               duration<double>(1.0 / static_cast<double>(frameRate))
                           );
-        } else {
-            camera.Render(window.GetRenderer(), false);
         }
-
-        // Display title text
-        text << "SNHU DLC";
-        text.Render(
-            window.GetRenderer(),
-            {0.5f, 0.0f},
-            {255, 255, 255, 255},
-            {0.5f, 0.0f},
-            {0, 0, 0, 255}
-        );
-
-        // Display controller status
-        bool controllerConnected = controller.IsConnected();
-        text << "Controller";
-        text.Render(
-            window.GetRenderer(),
-            {0.0f, 0.5f},
-            {
-                static_cast<Uint8>(controllerConnected ? 0 : 255),
-                static_cast<Uint8>(controllerConnected ? 255 : 0),
-                0,
-                255
-            },
-            {0.0f, 0.0f},
-            {0, 0, 0, 255}
-        );
-
-        // Display camera status
-        bool cameraConnected = camera.IsConnected();
-        text << "Camera";
-        text.Render(
-            window.GetRenderer(),
-            {0.0f, 0.5f},
-            {
-                static_cast<Uint8>(cameraConnected ? 0 : 255),
-                static_cast<Uint8>(cameraConnected ? 255 : 0),
-                0,
-                255
-            },
-            {0.0f, 1.0f},
-            {0, 0, 0, 255}
-        );
-
-        // Display stick inputs
-        SDL_FPoint leftStick = controller.GetLeftStick();
-        text << '{' << leftStick.x << ", " << leftStick.y << "} LS";
-        text.Render(
-            window.GetRenderer(),
-            {1.0f, 0.5f},
-            {0, 0, 255, 255},
-            {1.0f, 1.0f},
-            {0, 0, 0, 255}
-        );
-        SDL_FPoint rightStick = controller.GetRightStick();
-        text << '{' << rightStick.x << ", " << rightStick.y << "} RS";
-        text.Render(
-            window.GetRenderer(),
-            {1.0f, 0.5f},
-            {255, 255, 0, 255},
-            {1.0f, 0.0f},
-            {0, 0, 0, 255}
-        );
-
-        // Display framerate
-        text << "FPS: " << (deltaTime > 0.0 ? static_cast<int>(1.0 / deltaTime) : 0);
-        text.Render(
-            window.GetRenderer(),
-            {0.0f, 0.0f},
-            {255, 255, 255, 255},
-            {0.0f, 0.0f},
-            {0, 0, 0, 255}
-        );
-
-        // Render screen
-        window.UpdateScreen();
 
         // Update delta time
         steady_clock::time_point current = steady_clock::now();

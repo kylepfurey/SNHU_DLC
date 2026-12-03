@@ -23,7 +23,7 @@ namespace dlc {
 
         bool IsConnected() const;
         bool Reconnect();
-        void Render(SDL_Renderer *renderer, bool newFrame = true);
+        void Render(SDL_Renderer *renderer);
 
     private:
         SDL_Camera *camera = nullptr;
