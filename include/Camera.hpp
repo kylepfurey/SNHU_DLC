@@ -8,6 +8,8 @@ namespace dlc {
     //
     class Camera final {
     public:
+        static constexpr int FRAME_RATE = 30;
+
         Camera();
         ~Camera();
 
@@ -21,7 +23,7 @@ namespace dlc {
 
         bool IsConnected() const;
         bool Reconnect();
-        void Render(SDL_Renderer *renderer);
+        void Render(SDL_Renderer *renderer, bool newFrame = true);
 
     private:
         SDL_Camera *camera = nullptr;

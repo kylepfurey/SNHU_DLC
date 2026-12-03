@@ -21,7 +21,7 @@ using namespace dlc;
 //
 int main() {
     // Create thread objects
-    Config CONFIG; // Access with CONFIG["property"]
+    Config CONFIG; // Access with CONFIG.value("property", defaultValue)
     ReloadConfig(CONFIG);
     Window window;
     if (!window.IsValid()) {
@@ -36,6 +36,7 @@ int main() {
     Drone drone;
     bool running = true;
     steady_clock::time_point timePoint = steady_clock::now();
+    steady_clock::time_point refreshTime = timePoint;
     double deltaTime = 1.0;
 
     while (running) {
@@ -88,8 +89,15 @@ int main() {
         window.ClearScreen();
 
         // Render video feed
-        // TODO - Do not block the input thread!
-        camera.Render(window.GetRenderer());
+        if (timePoint >= refreshTime) {
+            camera.Render(window.GetRenderer(), true);
+            int frameRate = CONFIG.value("frameRate", Camera::FRAME_RATE);
+            refreshTime = timePoint + duration_cast<steady_clock::duration>(
+                              duration<double>(1.0 / static_cast<double>(frameRate))
+                          );
+        } else {
+            camera.Render(window.GetRenderer(), false);
+        }
 
         // Display title text
         text << "SNHU DLC";
